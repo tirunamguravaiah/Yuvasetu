@@ -27,6 +27,8 @@ export default function Footer() {
               <li><Link to="/internships">Internships</Link></li>
               <li><Link to="/freelance">Freelance projects</Link></li>
               <li><Link to="/skills">Skills and learning</Link></li>
+              <li><Link to="/companies">Companies</Link></li>
+              <li><Link to="/events">Campus events</Link></li>
             </ul>
           </div>
 

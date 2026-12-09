@@ -14,6 +14,11 @@ import InternshipDetailsPage from './pages/InternshipDetailsPage';
 import FreelancePage from './pages/FreelancePage';
 import ProjectDetailsPage from './pages/ProjectDetailsPage';
 import SkillsPage from './pages/SkillsPage';
+import SkillDetailsPage from './pages/SkillDetailsPage';
+import CompaniesPage from './pages/CompaniesPage';
+import EventsPage from './pages/EventsPage';
+import ResumeBuilderPage from './pages/ResumeBuilderPage';
+import SettingsPage from './pages/SettingsPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -49,6 +54,10 @@ export default function App() {
           <Route path="/freelance" element={<FreelancePage />} />
           <Route path="/freelance/:id" element={<ProjectDetailsPage />} />
           <Route path="/skills" element={<SkillsPage />} />
+          <Route path="/skills/:id" element={<SkillDetailsPage />} />
+          <Route path="/companies" element={<CompaniesPage />} />
+          <Route path="/companies/:slug" element={<CompaniesPage />} />
+          <Route path="/events" element={<EventsPage />} />
 
           {/* Demo Auth Pages */}
           <Route path="/login" element={<LoginPage />} />
@@ -117,6 +126,22 @@ export default function App() {
           <Route path="/saved" element={<SavedPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route
+            path="/resume-builder"
+            element={
+              <DemoProtectedRoute>
+                <ResumeBuilderPage />
+              </DemoProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <DemoProtectedRoute>
+                <SettingsPage />
+              </DemoProtectedRoute>
+            }
+          />
 
           {/* 404 */}
           <Route path="*" element={<NotFoundPage />} />

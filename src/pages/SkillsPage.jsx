@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react';
 import PublicLayout from '../layouts/PublicLayout';
 import SearchBar from '../components/SearchBar';
@@ -90,14 +91,19 @@ export default function SkillsPage() {
                     <div className="flex-wrap">
                       {track.skillsCovered.map((s) => <span key={s} className="badge">{s}</span>)}
                     </div>
-                    <div style={{ marginTop: 'auto', paddingTop: '8px' }}>
+                    <div className="flex-between" style={{ marginTop: 'auto', paddingTop: '8px', gap: '8px' }}>
+                      <Link to={`/skills/${track.id}`} style={{ flex: 1 }}>
+                        <Button variant="secondary" size="sm" style={{ width: '100%' }}>
+                          Syllabus
+                        </Button>
+                      </Link>
                       <Button
                         variant={enrolled ? 'secondary' : 'primary'}
                         size="sm"
-                        style={{ width: '100%' }}
+                        style={{ flex: 1 }}
                         onClick={() => toggleEnrollSkill(track.id, track.title)}
                       >
-                        {enrolled ? <><CheckCircle2 size={15} strokeWidth={1.6} /> Enrolled</> : 'Enroll in track'}
+                        {enrolled ? <><CheckCircle2 size={15} strokeWidth={1.6} /> Enrolled</> : 'Enroll'}
                       </Button>
                     </div>
                   </article>

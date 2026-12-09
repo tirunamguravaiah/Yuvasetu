@@ -7,9 +7,11 @@ import {
   ShieldCheck,
   User,
   Edit3,
+  FileText,
   Bookmark,
   ClipboardList,
   Bell,
+  Settings,
   LogOut
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -35,9 +37,11 @@ export default function Sidebar() {
   const accountLinks = [
     { to: '/profile', label: 'My profile', icon: User },
     { to: '/profile/edit', label: 'Edit profile', icon: Edit3 },
+    { to: '/resume-builder', label: 'Resume builder', icon: FileText },
     { to: '/saved', label: 'Saved items', icon: Bookmark },
     { to: '/applications', label: 'Applications', icon: ClipboardList },
-    { to: '/notifications', label: 'Notifications', icon: Bell }
+    { to: '/notifications', label: 'Notifications', icon: Bell },
+    { to: '/settings', label: 'Settings', icon: Settings }
   ];
 
   return (

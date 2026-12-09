@@ -64,6 +64,8 @@ export function AppProvider({ children }) {
   const [applications, setApplications] = useLocalStorage('yuvasetu_applications', initialApplications);
   const [customJobs, setCustomJobs] = useLocalStorage('yuvasetu_custom_jobs', []);
   const [enrolledSkills, setEnrolledSkills] = useLocalStorage('yuvasetu_enrolled_skills', ['skill-401']);
+  const [skillProgress, setSkillProgress] = useLocalStorage('yuvasetu_skill_progress', { 'skill-401': [0, 1] });
+  const [rsvpEvents, setRsvpEvents] = useLocalStorage('yuvasetu_rsvp_events', ['evt-501']);
   const [notifications, setNotifications] = useLocalStorage('yuvasetu_notifications', initialNotifications);
   const [adminUsers, setAdminUsers] = useLocalStorage('yuvasetu_admin_users', mockPlatformUsers);
   const [moderatedIds, setModeratedIds] = useLocalStorage('yuvasetu_moderated_ids', {});
@@ -114,7 +116,7 @@ export function AppProvider({ children }) {
     ({ itemId, type, title, organization, note = '' }) => {
       const alreadyApplied = applications.some((app) => app.itemId === itemId);
       if (alreadyApplied) {
-        addToast('You have already submitted a demo application for this listing.', 'info');
+        addToast('You have already submitted a demo application for this listing', 'info');
         return false;
       }
       const newApp = {
@@ -129,10 +131,18 @@ export function AppProvider({ children }) {
       };
       setApplications((prev) => [newApp, ...prev]);
       pushNotification('Demo Application Submitted', `Applied to ${title} at ${organization}.`, 'success');
-      addToast(`Demo application submitted for "${title}"!`, 'success');
+      addToast(`Demo application submitted for "${title}"`, 'success');
       return true;
     },
     [applications, setApplications, pushNotification, addToast]
+  );
+
+  const withdrawApplication = useCallback(
+    (appId) => {
+      setApplications((prev) => prev.filter((a) => a.id !== appId));
+      addToast('Demo application withdrawn', 'info');
+    },
+    [setApplications, addToast]
   );
 
   const updateApplicationStatus = useCallback(
@@ -180,6 +190,30 @@ export function AppProvider({ children }) {
     [setEnrolledSkills, addToast]
   );
 
+  const toggleSkillModule = useCallback(
+    (skillId, moduleIndex) => {
+      setSkillProgress((prev) => {
+        const current = prev[skillId] || [];
+        const exists = current.includes(moduleIndex);
+        const updated = exists ? current.filter((i) => i !== moduleIndex) : [...current, moduleIndex];
+        return { ...prev, [skillId]: updated };
+      });
+    },
+    [setSkillProgress]
+  );
+
+  const toggleEventRsvp = useCallback(
+    (eventId, title) => {
+      setRsvpEvents((prev) => {
+        const exists = prev.includes(eventId);
+        const next = exists ? prev.filter((id) => id !== eventId) : [...prev, eventId];
+        addToast(exists ? `Cancelled RSVP for ${title}` : `RSVP confirmed for ${title} (Demo)`, exists ? 'info' : 'success');
+        return next;
+      });
+    },
+    [setRsvpEvents, addToast]
+  );
+
   const switchDemoRole = useCallback(
     (roleKey) => {
       const profile = demoRoleProfiles[roleKey];
@@ -218,7 +252,7 @@ export function AppProvider({ children }) {
         profileCompletion: Math.min(100, Math.max(prev.profileCompletion || 80, 95))
       }));
       pushNotification('Profile Updated', 'Your local demo profile changes have been saved.', 'success');
-      addToast('Profile updated in local demo state!', 'success');
+      addToast('Profile updated in local demo state', 'success');
     },
     [setCurrentUser, pushNotification, addToast]
   );
@@ -257,6 +291,35 @@ export function AppProvider({ children }) {
     [setModeratedIds, addToast]
   );
 
+  const resetAllDemoData = useCallback(() => {
+    setCurrentUser(demoRoleProfiles.student);
+    setIsDemoSignedIn(true);
+    setSavedItems(['job-101', 'intern-202', 'proj-301']);
+    setApplications(initialApplications);
+    setCustomJobs([]);
+    setEnrolledSkills(['skill-401']);
+    setSkillProgress({ 'skill-401': [0, 1] });
+    setRsvpEvents(['evt-501']);
+    setNotifications(initialNotifications);
+    setAdminUsers(mockPlatformUsers);
+    setModeratedIds({});
+    window.localStorage.removeItem('yuvasetu_resume_draft');
+    addToast('All localStorage demo data reset to defaults', 'info');
+  }, [
+    setCurrentUser,
+    setIsDemoSignedIn,
+    setSavedItems,
+    setApplications,
+    setCustomJobs,
+    setEnrolledSkills,
+    setSkillProgress,
+    setRsvpEvents,
+    setNotifications,
+    setAdminUsers,
+    setModeratedIds,
+    addToast
+  ]);
+
   const value = {
     currentUser,
     isDemoSignedIn,
@@ -267,6 +330,8 @@ export function AppProvider({ children }) {
     internships: mockInternships,
     projects: mockProjects,
     enrolledSkills,
+    skillProgress,
+    rsvpEvents,
     notifications,
     unreadCount: notifications.filter((n) => !n.read).length,
     toasts,
@@ -276,10 +341,13 @@ export function AppProvider({ children }) {
     dismissToast,
     toggleSaveItem,
     applyToOpportunity,
+    withdrawApplication,
     updateApplicationStatus,
     postNewJob,
     deleteCustomJob,
     toggleEnrollSkill,
+    toggleSkillModule,
+    toggleEventRsvp,
     switchDemoRole,
     demoLogin,
     demoLogout,
@@ -287,7 +355,8 @@ export function AppProvider({ children }) {
     markNotificationRead,
     markAllNotificationsRead,
     toggleAdminUserStatus,
-    moderateOpportunity
+    moderateOpportunity,
+    resetAllDemoData
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
